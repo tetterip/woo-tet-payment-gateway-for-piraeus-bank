@@ -148,13 +148,8 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
             wc_enqueue_js( '
                     jQuery(function(){
                         jQuery( \'body\' )
-                        .on( \'updated_checkout\', function() {
-                            usingGateway();
-
-                            jQuery(\'input[name="payment_method"]\').change(function(){
-                                usingGateway();
-                            });
-                        });
+                        .on( \'updated_checkout\', usingGateway )
+                        .on( \'change\', \'input[name="payment_method"]\', usingGateway );
                     });
 
                     function usingGateway(){
@@ -771,7 +766,7 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
                             lineHeight:        "24px",
                         }
                     });
-                    jQuery("#submit_pb_payment_form").click();
+                    jQuery("#submit_pb_payment_form").trigger("click");
                 ' );
 
                 $LanCode = $lang;
