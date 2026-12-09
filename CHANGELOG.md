@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [3.6.8] - 2026-12-08
+
+### Fixed
+- Classic checkout: the cardholder-name toggle added another payment-method `change` handler on every checkout refresh; it is now one delegated handler.
+- The jQuery event shorthands `.change()` and `.click()` (deprecated, flagged by jQuery Migrate 3.6 in WordPress 7.2) are replaced by `.on()` / `.trigger()`.
+
+### Changed
+- Tested up to WordPress 7.2 (WooCommerce stays at 11.3: 11.4 is not out yet). Checked against the WordPress 7.2 changes that touch plugins (SVG admin menu and admin bar icons, jQuery Migrate 3.6 ahead of jQuery 4, script loader and REST API changes, client-side media processing).
+
+---
+
 ## [3.6.7] - 2026-11-17
 
 ### Changed
