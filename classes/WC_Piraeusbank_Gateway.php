@@ -555,25 +555,7 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
             echo wp_kses_post( wpautop( wptexturize( $description ) ) );
         }
 
-        $max_installments       = $this->pb_installments ?? 1;
-        $installments_variation = $this->pb_installments_variation ?? [];
-
-        if ( ! empty( $installments_variation ) ) {
-            $max_installments   = 1; // initialize the max installments
-            $installments_split = explode( ',', $installments_variation );
-            foreach ($installments_split as $value) {
-                $installment = explode( ':', $value );
-                if ( ( is_array( $installment ) && count( $installment ) !== 2 ) ||
-                    ( ! is_numeric( $installment[0] ) || ! is_numeric( $installment[1] ) ) ) {
-                    // not valid rule for installments
-                    continue;
-                }
-
-                if ( $amount >= ( $installment[0] ) ) {
-                    $max_installments = $installment[1];
-                }
-            }
-        }
+        $max_installments = Installments::max_for_amount( (float) $amount, (int) $this->pb_installments, (string) $this->pb_installments_variation );
 
         if ( $max_installments > 1 ) {
                 $doseis_field = '<p class="form-row ">
@@ -635,14 +617,13 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
             return '';
         }
 
-        if ( method_exists( $order, 'get_meta' ) ) {
-            $installments = $order->get_meta( '_doseis' );
-            if ( $installments === '' ) {
-                $installments = 1;
-            }
-        } else {
-            $installments = 1;
-        }
+        // Never more than the settings allow for this total, whatever was submitted.
+        $installments = Installments::allowed(
+            (int) $order->get_meta( '_doseis' ),
+            (float) $order->get_total(),
+            (int) $this->pb_installments,
+            (string) $this->pb_installments_variation
+        );
 
         try {
             if ( $this->pb_ProxyHost !== '' ) {

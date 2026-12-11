@@ -69,19 +69,7 @@ if ( class_exists( '\Automattic\WooCommerce\Blocks\Payments\Integrations\Abstrac
             }
 
             $pb_installments_variation = $this->gateway->get_option( 'pb_installments_variation' ) ?? '';
-            $max = $pb_installments;
-            if ( ! empty( $pb_installments_variation ) ) {
-                $max = 1;
-                $installments_split = explode( ',', $pb_installments_variation );
-                foreach ( $installments_split as $value ) {
-                    $installment = explode( ':', $value );
-                    if ( is_array( $installment ) && count( $installment ) === 2 && is_numeric( $installment[0] ) && is_numeric( $installment[1] ) ) {
-                        if ( $amount >= ( $installment[0] ) ) {
-                            $max = max( $max, (int) $installment[1] );
-                        }
-                    }
-                }
-            }
+            $max = Installments::max_for_amount( (float) $amount, $pb_installments, (string) $pb_installments_variation );
 
             $installmentsOptions = [];
             for ( $i = 1; $i <= $max; $i++ ) {
