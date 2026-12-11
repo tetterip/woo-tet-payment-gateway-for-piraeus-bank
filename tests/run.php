@@ -4,10 +4,11 @@
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
-foreach ( [ 'Payment_Reference', 'Phone_Numbers', 'Currency_Codes', 'Credentials' ] as $pb_class ) {
+foreach ( [ 'Installments', 'Payment_Reference', 'Phone_Numbers', 'Currency_Codes', 'Credentials' ] as $pb_class ) {
 	require __DIR__ . '/../classes/' . $pb_class . '.php';
 }
 
+use Papaki\PiraeusBank\WooCommerce\Installments;
 use Papaki\PiraeusBank\WooCommerce\Payment_Reference;
 use Papaki\PiraeusBank\WooCommerce\Phone_Numbers;
 use Papaki\PiraeusBank\WooCommerce\Currency_Codes;
@@ -86,6 +87,17 @@ check( 'credentials: digest from stored digest', $digest, Credentials::digest( '
 check( 'credentials: digest from legacy plain', $digest, Credentials::digest( 'secret' ) );
 check( 'credentials: digest of nothing', '', Credentials::digest( '' ) );
 check( 'credentials: plain password that starts with md5:', md5( 'md5:short' ), Credentials::digest( 'md5:short' ) );
+
+// Installments: the cases are shared with tests/installments-js.test.mjs.
+$pb_installments = json_decode( file_get_contents( __DIR__ . '/installments-cases.json' ), true );
+foreach ( $pb_installments['cases'] as [ $amount, $fixed, $variation, $expected ] ) {
+	check( "installments: {$amount} € / fixed {$fixed} / '{$variation}'", $expected, Installments::max_for_amount( (float) $amount, $fixed, $variation ) );
+}
+check( 'installments: block field ceiling without rules', 12, Installments::ceiling( 12, '' ) );
+check( 'installments: block field ceiling with rules', 8, Installments::ceiling( 1, '80:2, 300:8, 160:4' ) );
+check( 'installments: allowed within the limit', 3, Installments::allowed( 3, 200, 12, '80:2, 160:4' ) );
+check( 'installments: a forged value is clamped', 4, Installments::allowed( 24, 200, 12, '80:2, 160:4' ) );
+check( 'installments: nothing chosen means 1', 1, Installments::allowed( 0, 200, 12, '' ) );
 
 echo "\n{$pass} passed, {$fail} failed\n";
 exit( $fail > 0 ? 1 : 0 );

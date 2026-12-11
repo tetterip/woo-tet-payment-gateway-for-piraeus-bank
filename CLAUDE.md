@@ -17,6 +17,7 @@ classes/
   WC_Piraeusbank_Gateway.php                 – Core gateway: settings, form generation, SOAP calls, response handling; bank setup data + diagnostics render below the Save button via `woocommerce_after_settings_checkout` (added from `admin_options()`)
   Checkout_Block.php                         – Block Checkout integration; registers payment method type, cardholder field
   WC_Piraeusbank_Gateway_Checkout_Block.php  – Block-side payment method type (JS + PHP glue)
+  Installments.php                           – Pure: max installments for a total, Block field ceiling, clamp (tested; PHP + checkout.js share tests/installments-cases.json)
   Payment_Reference.php                      – Pure: MerchantReference build/parse, IRIS detection (tested)
   Phone_Numbers.php                          – Pure: Greek phone → 3DS MobilePhone/HomePhone routing (tested)
   Currency_Codes.php                         – Pure: ISO 4217 alpha → numeric CurrencyCode (tested)
@@ -83,7 +84,6 @@ These have been identified but not yet fixed — pick them up before adding new 
 - **`functions.php` is dead code** — `piraeusbank_message()` there is a duplicate of `Application::piraeusbank_message()` and the file is never `require`d. Safe to delete.
 - **`Application::declare_transactions()`** — calls `FeaturesUtil::declare_compatibility()` with `$wpdb->prefix . 'piraeusbank_transactions'` as the feature ID, which is not a valid WooCommerce feature. Investigate and remove or correct.
 - **`validate_fields()` skips Block Checkout** — returns `false` immediately on REST requests without checking if fields are actually present, meaning Block Checkout never validates required billing fields.
-- **Installments logic duplicated** — the `pb_installments_variation` parsing loop appears in `payment_fields()`, `Checkout_Block::calculate_max_installments()`. Should be extracted to a single method on the gateway.
 
 ## Security notes
 
@@ -98,5 +98,5 @@ Proposals from a suite-wide review, **not yet approved or scheduled** — discus
 2. **Refunds from WC admin**, if the bank's service supports it.
 3. **Pay-by-link** — email the customer a payment link for phone/manual orders.
 4. **Apple Pay recording**, like the existing Google Pay FPAN/DPAN handling.
-- **Tests + CI (suite item S1)** — port the zero-dependency runner (`tests/run.php`, `tests/stubs.php`) and `.github/workflows/tests.yml` (PHP lint + tests on 7.4 / 8.1 / 8.2) from `woo-tet-acs-tracking`. Extract pure logic into testable functions first; aim for 10–20 tests on the decisions that matter.
+- ~~Tests + CI (suite item S1)~~ — CI added in 3.6.9 (`.github/workflows/tests.yml`).
 - **Callback test: tell redirects apart** — a 3xx answer (maintenance / "coming soon" mode, forced login, redirect rule) is reported as "Blocked … firewall". Alpha Bank 2.4.0 shows a separate "Redirected before reaching the plugin (to …)" message; port it.

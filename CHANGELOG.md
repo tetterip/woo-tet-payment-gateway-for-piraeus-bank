@@ -6,7 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [3.6.8] - 2026-12-08
+## [3.6.9] - 2026-12-11
+
+### Fixed
+- The installments rules were worked out four different ways: classic checkout and the block checkout script took the *last* matching amount rule, the block checkout PHP the *highest*, so rules typed out of order ("500:6, 100:3") offered different limits. All of them now go through one `Installments` class (highest matching rule, capped at 24, same as the Eurobank plugin), and the script's copy is tested against the same cases.
+- The installments sent to the bank are clamped to what the settings allow for the order total, so a forged value can no longer get through.
+
+### Added
+- GitHub Actions workflow: PHP lint and `php tests/run.php` on PHP 7.4 / 8.2 / 8.4, a JavaScript syntax check and `node tests/installments-js.test.mjs`. 22 new installments tests (66 in total).
+
+ - 2026-12-08
 
 ### Fixed
 - Classic checkout: the cardholder-name toggle added another payment-method `change` handler on every checkout refresh; it is now one delegated handler.

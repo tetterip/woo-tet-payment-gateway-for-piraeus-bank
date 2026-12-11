@@ -64,24 +64,27 @@
         return document.querySelector(`[data-field-id="${fieldId}"]`);
     }
 
-    function updateInstallmentsOptions(amount) {
-        let max_installments = pb_installments ?? 1;
-
-        if ( pb_installments_variation ) {
-            max_installments = 1;
-            const installments_split = pb_installments_variation.split(',');
-            installments_split.forEach(value => {
-                const installment = value.split(':');
-                if ( ( Array.isArray(installment) && installment.length !== 2 ) ||
-                    ( isNaN(installment[0]) || isNaN(installment[1]) ) ) {
-                    return;
-                }
-
-                if ( amount >= ( installment[0] ) ) {
-                    max_installments = installment[1];
-                }
-            });
+    // Same rules as Installments::max_for_amount() (tested with tests/installments-cases.json).
+    function maxInstallments(amount, fixed, variation) {
+        const bound = function (n) { return Math.max(1, Math.min(24, isNaN(n) ? 1 : n)); };
+        if (!variation || String(variation).trim() === '') {
+            return bound(parseInt(fixed, 10));
         }
+        let max = 1;
+        String(variation).split(',').forEach(function (rule) {
+            const parts = rule.split(':').map(function (p) { return p.trim(); });
+            if (parts.length !== 2 || parts[0] === '' || parts[1] === '' || isNaN(parts[0]) || isNaN(parts[1])) {
+                return;
+            }
+            if (amount >= parseFloat(parts[0])) {
+                max = Math.max(max, bound(parseInt(parts[1], 10)));
+            }
+        });
+        return max;
+    }
+
+    function updateInstallmentsOptions(amount) {
+        const max_installments = maxInstallments(amount, pb_installments, pb_installments_variation);
 
         const instField = getFieldEl(installmentsFieldId);
         const instContainer = instField ? instField.closest('.wc-block-components-select-input') : null;

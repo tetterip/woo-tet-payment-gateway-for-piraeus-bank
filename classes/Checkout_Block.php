@@ -134,21 +134,8 @@ class Checkout_Block {
         $pb_installments           = (int) $gateway->get_option( 'pb_installments' );
         $pb_installments_variation = $gateway->get_option( 'pb_installments_variation' ) ?? '';
 
-        $max_installments = $pb_installments ?: 1;
-
-        if ( ! empty( $pb_installments_variation ) ) {
-            $max_installments   = 1;
-            $installments_split = explode( ',', $pb_installments_variation );
-            foreach ( $installments_split as $value ) {
-                $installment = explode( ':', $value );
-                if ( ( is_array( $installment ) && count( $installment ) !== 2 ) ||
-                    ( ! is_numeric( $installment[0] ) || ! is_numeric( $installment[1] ) ) ) {
-                    continue;
-                }
-
-                $max_installments = max( $max_installments, (int) $installment[1] );
-            }
-        }
+        // Registered once, so it offers the most any order can get; JS hides the rest.
+        $max_installments = Installments::ceiling( $pb_installments, (string) $pb_installments_variation );
 
         return $max_installments;
     }
